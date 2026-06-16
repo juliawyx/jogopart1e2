@@ -1,0 +1,154 @@
+import React, { useState } from "react";
+import { View, Text, TextInput, Button, FlatList, TouchableOpacity } from "react-native";
+
+export default function App() {
+  const [tela, setTela] = useState("dashboard");
+
+  const [equipes, setEquipes] = useState([
+    {
+      id: 1,
+      nome: "Tigres",
+      esporte: "Futebol",
+      modalidade: "Masculino",
+      tecnico: "João",
+      jogadores: ["Carlos", "Pedro"]
+    }
+  ]);
+
+  const [nome, setNome] = useState("");
+  const [esporte, setEsporte] = useState("");
+  const [modalidade, setModalidade] = useState("");
+  const [tecnico, setTecnico] = useState("");
+
+  // ADD
+  function adicionarEquipe() {
+    if (!nome) return;
+
+    const nova = {
+      id: Date.now(),
+      nome,
+      esporte,
+      modalidade,
+      tecnico,
+      jogadores: []
+    };
+
+    setEquipes([...equipes, nova]);
+
+    setNome("");
+    setEsporte("");
+    setModalidade("");
+    setTecnico("");
+  }
+
+  // DELETE
+  function excluir(id) {
+    setEquipes(equipes.filter(e => e.id !== id));
+  }
+
+  // TOTAL DE JOGADORES
+  const totalJogadores = equipes.reduce(
+    (total, e) => total + e.jogadores.length,
+    0
+  );
+
+  return (
+    <View style={{ flex: 1, padding: 20 }}>
+
+      {/* MENU */}
+      <View style={{ flexDirection: "row", marginBottom: 20 }}>
+        <TouchableOpacity onPress={() => setTela("dashboard")}>
+          <Text style={{ marginRight: 20 }}>Dashboard</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={() => setTela("equipes")}>
+          <Text>Equipes</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* DASHBOARD */}
+      {tela === "dashboard" && (
+        <View>
+          <Text style={{ fontSize: 22, fontWeight: "bold" }}>
+            Dashboard
+          </Text>
+
+          <Text>Total de equipes: {equipes.length}</Text>
+          <Text>Total de jogadores: {totalJogadores}</Text>
+
+          <Text style={{ marginTop: 10, fontWeight: "bold" }}>
+            Próximo jogo:
+          </Text>
+
+          <Text>Tigres x Leões - 20/06</Text>
+        </View>
+      )}
+
+      {/* EQUIPES */}
+      {tela === "equipes" && (
+        <View>
+
+          <Text style={{ fontSize: 22, fontWeight: "bold" }}>
+            Equipes
+          </Text>
+
+          {/* FORM */}
+          <TextInput
+            placeholder="Nome"
+            value={nome}
+            onChangeText={setNome}
+            style={{ borderWidth: 1, marginBottom: 5 }}
+          />
+
+          <TextInput
+            placeholder="Esporte"
+            value={esporte}
+            onChangeText={setEsporte}
+            style={{ borderWidth: 1, marginBottom: 5 }}
+          />
+
+          <TextInput
+            placeholder="Modalidade"
+            value={modalidade}
+            onChangeText={setModalidade}
+            style={{ borderWidth: 1, marginBottom: 5 }}
+          />
+
+          <TextInput
+            placeholder="Técnico"
+            value={tecnico}
+            onChangeText={setTecnico}
+            style={{ borderWidth: 1, marginBottom: 10 }}
+          />
+
+          <Button title="Adicionar equipe" onPress={adicionarEquipe} />
+
+          {/* LISTA */}
+          <FlatList
+            data={equipes}
+            keyExtractor={(item) => item.id.toString()}
+            renderItem={({ item }) => (
+              <View
+                style={{
+                  marginTop: 10,
+                  padding: 10,
+                  borderWidth: 1
+                }}
+              >
+                <Text>Nome: {item.nome}</Text>
+                <Text>Esporte: {item.esporte}</Text>
+                <Text>Modalidade: {item.modalidade}</Text>
+                <Text>Técnico: {item.tecnico}</Text>
+
+                <Button
+                  title="Excluir"
+                  onPress={() => excluir(item.id)}
+                />
+              </View>
+            )}
+          />
+        </View>
+      )}
+    </View>
+  );
+}
